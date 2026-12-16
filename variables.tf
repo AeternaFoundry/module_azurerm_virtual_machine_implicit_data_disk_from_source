@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_implicit_data_disk_from_sources : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_implicit_data_disk_from_sources : (
         v.lun >= 0
       )
     ])
@@ -56,7 +64,7 @@ EOT
         contains(["Copy"], v.create_option)
       )
     ])
-    error_message = "must be one of: Copy"
+    error_message = "must be one of: \"Copy\""
   }
   validation {
     condition = alltrue([
@@ -69,11 +77,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_implicit_data_disk_from_sources : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.source_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.source_resource_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_implicit_data_disk_from_sources : (
         v.caching == null || (contains(["ReadOnly", "ReadWrite"], v.caching))
       )
     ])
-    error_message = "must be one of: ReadOnly, ReadWrite"
+    error_message = "must be one of: \"ReadOnly\", \"ReadWrite\""
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
